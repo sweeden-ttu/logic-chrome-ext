@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "MathJax Logic Cheatsheet",
+  "version": "1.0",
+  "description": "Quick reference for MathJax symbols used in propositional logic proofs",
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "MathJax Logic Cheatsheet"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

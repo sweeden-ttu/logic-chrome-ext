@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathJax Logic Cheatsheet</title>
+    <style>
+        :root { --ttu-red: #CC0000; --border-gray: #ddd; --bg-light: #f9f9f9; --bg-code: #f4f4f4; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; width: 750px; height: 600px; overflow-y: auto; padding: 15px; font-size: 13px; line-height: 1.4; color: #333; }
+        h1 { color: var(--ttu-red); font-size: 18px; border-bottom: 2px solid var(--ttu-red); padding-bottom: 8px; margin-bottom: 10px; position: sticky; top: -15px; background: white; padding-top: 5px; z-index: 100; }
+        .nav-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; position: sticky; top: 25px; background: white; padding: 8px 0; z-index: 99; border-bottom: 1px solid var(--border-gray); }
+        .nav-tab { padding: 5px 10px; background: var(--bg-light); border: 1px solid var(--border-gray); border-radius: 4px; cursor: pointer; font-size: 11px; color: #555; transition: all 0.2s; }
+        .nav-tab:hover { background: #e0e0e0; }
+        .nav-tab.active { background: var(--ttu-red); color: white; border-color: var(--ttu-red); }
+        .section { display: none; }
+        .section.active { display: block; }
+        h2 { color: #000; font-size: 14px; border-bottom: 1px solid var(--border-gray); padding-bottom: 4px; margin: 15px 0 10px 0; }
+        h3 { color: #444; font-size: 12px; margin: 12px 0 8px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12px; }
+        th, td { border: 1px solid var(--border-gray); padding: 6px 8px; text-align: left; }
+        th { background: var(--bg-light); font-weight: 600; font-size: 11px; }
+        tr:nth-child(even) { background: #fafafa; }
+        tr:hover { background: #f0f0f0; }
+        code { background: var(--bg-code); padding: 1px 4px; border-radius: 2px; font-family: Consolas, Monaco, monospace; font-size: 11px; color: #c7254e; cursor: pointer; }
+        code:hover { background: #e8e8e8; }
+        code.copied { background: #d4edda; color: #155724; }
+        .symbol-col { width: 10%; text-align: center; font-size: 18px; font-family: "Cambria Math", "STIX Two Math", serif; }
+        .code-col { width: 25%; }
+        .name-col { width: 25%; }
+        .notes-col { width: 40%; font-size: 11px; color: #555; }
+        .example-box { background: var(--bg-light); border: 1px solid var(--border-gray); border-left: 3px solid var(--ttu-red); padding: 10px; margin: 10px 0; border-radius: 0 4px 4px 0; }
+        .example-box h4 { margin: 0 0 8px 0; color: var(--ttu-red); font-size: 12px; }
+        .code-block { background: #2d2d2d; color: #f8f8f2; padding: 8px; border-radius: 4px; font-family: Consolas, Monaco, monospace; font-size: 11px; margin: 5px 0; cursor: pointer; }
+        .code-block:hover { background: #3d3d3d; }
+        .code-block.copied { background: #1e4620; }
+        .rendered { background: white; padding: 10px; border: 1px solid var(--border-gray); border-radius: 4px; margin: 5px 0; font-family: "Cambria Math", serif; font-size: 16px; text-align: center; }
+        .tip { background: #e7f3ff; border: 1px solid #b8daff; border-left: 3px solid #007bff; padding: 8px; margin: 10px 0; border-radius: 0 4px 4px 0; font-size: 11px; }
+        .tip strong { color: #004085; }
+        .copy-toast { position: fixed; bottom: 20px; right: 20px; background: #28a745; color: white; padding: 8px 16px; border-radius: 4px; font-size: 12px; opacity: 0; transition: opacity 0.3s; z-index: 1000; }
+        .copy-toast.show { opacity: 1; }
+        .search-box { width: 100%; padding: 8px; border: 1px solid var(--border-gray); border-radius: 4px; margin-bottom: 10px; font-size: 12px; }
+        .search-box:focus { outline: none; border-color: var(--ttu-red); }
+        .two-col-table { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+        .two-col-table table { margin: 0; }
+        .frac { display: inline-block; text-align: center; vertical-align: middle; }
+        .frac-num { display: block; border-bottom: 1px solid #333; padding: 2px 8px; }
+        .frac-den { display: block; padding: 2px 8px; }
+    </style>
+</head>
+<body>
+    <h1>⊢ MathJax Logic Cheatsheet</h1>
+    <input type="text" class="search-box" placeholder="🔍 Search symbols, names, or codes..." id="searchBox">
+    <div class="nav-tabs">
+        <div class="nav-tab active" data-section="connectives">Connectives</div>
+        <div class="nav-tab" data-section="entailment">⊢ ⊨ Turnstiles</div>
+        <div class="nav-tab" data-section="inference">Inference</div>
+        <div class="nav-tab" data-section="sets">Sets</div>
+        <div class="nav-tab" data-section="greek">Greek</div>
+        <div class="nav-tab" data-section="formatting">Formatting</div>
+        <div class="nav-tab" data-section="examples">Examples</div>
+    </div>
+    <div id="copy-toast" class="copy-toast">Copied!</div>
+
+    <div id="connectives" class="section active">
+        <h2>Logical Connectives</h2>
+        <table><thead><tr><th class="symbol-col">Symbol</th><th class="code-col">Code</th><th class="name-col">Name</th><th class="notes-col">Notes</th></tr></thead><tbody>
+            <tr><td class="symbol-col">¬</td><td class="code-col"><code>\neg</code></td><td>Negation</td><td class="notes-col">NOT; prefix operator</td></tr>
+            <tr><td class="symbol-col">¬</td><td class="code-col"><code>\lnot</code></td><td>Negation (alt)</td><td class="notes-col">Same as \neg</td></tr>
+            <tr><td class="symbol-col">∼</td><td class="code-col"><code>\sim</code></td><td>Tilde</td><td class="notes-col">Older negation notation</td></tr>
+            <tr><td class="symbol-col">∧</td><td class="code-col"><code>\land</code></td><td>Conjunction</td><td class="notes-col">AND</td></tr>
+            <tr><td class="symbol-col">∧</td><td class="code-col"><code>\wedge</code></td><td>Wedge</td><td class="notes-col">Same as \land</td></tr>
+            <tr><td class="symbol-col">∨</td><td class="code-col"><code>\lor</code></td><td>Disjunction</td><td class="notes-col">OR (inclusive)</td></tr>
+            <tr><td class="symbol-col">∨</td><td class="code-col"><code>\vee</code></td><td>Vee</td><td class="notes-col">Same as \lor</td></tr>
+            <tr><td class="symbol-col">⊻</td><td class="code-col"><code>\veebar</code></td><td>XOR</td><td class="notes-col">Exclusive OR</td></tr>
+            <tr><td class="symbol-col">⊕</td><td class="code-col"><code>\oplus</code></td><td>XOR (circled)</td><td class="notes-col">Common in CS</td></tr>
+            <tr><td class="symbol-col">→</td><td class="code-col"><code>\to</code></td><td>Implication</td><td class="notes-col">If...then</td></tr>
+            <tr><td class="symbol-col">→</td><td class="code-col"><code>\rightarrow</code></td><td>Right arrow</td><td class="notes-col">Same as \to</td></tr>
+            <tr><td class="symbol-col">⇒</td><td class="code-col"><code>\Rightarrow</code></td><td>Double arrow</td><td class="notes-col">Often meta-level</td></tr>
+            <tr><td class="symbol-col">⟹</td><td class="code-col"><code>\implies</code></td><td>Implies (spaced)</td><td class="notes-col">Auto-spaced ⇒</td></tr>
+            <tr><td class="symbol-col">⊃</td><td class="code-col"><code>\supset</code></td><td>Horseshoe</td><td class="notes-col">Traditional notation</td></tr>
+            <tr><td class="symbol-col">↔</td><td class="code-col"><code>\leftrightarrow</code></td><td>Biconditional</td><td class="notes-col">If and only if</td></tr>
+            <tr><td class="symbol-col">⇔</td><td class="code-col"><code>\Leftrightarrow</code></td><td>Double biconditional</td><td class="notes-col">Meta-level iff</td></tr>
+            <tr><td class="symbol-col">⟺</td><td class="code-col"><code>\iff</code></td><td>Iff (spaced)</td><td class="notes-col">Auto-spaced ⇔</td></tr>
+            <tr><td class="symbol-col">≡</td><td class="code-col"><code>\equiv</code></td><td>Equivalence</td><td class="notes-col">Same truth table</td></tr>
+            <tr><td class="symbol-col">⊼</td><td class="code-col"><code>\barwedge</code></td><td>NAND</td><td class="notes-col">Sheffer stroke</td></tr>
+            <tr><td class="symbol-col">|</td><td class="code-col"><code>\mid</code></td><td>Sheffer stroke (alt)</td><td class="notes-col">NAND alternative</td></tr>
+            <tr><td class="symbol-col">↓</td><td class="code-col"><code>\downarrow</code></td><td>NOR</td><td class="notes-col">Peirce arrow</td></tr>
+        </tbody></table>
+    </div>
+
+    <div id="entailment" class="section">
+        <h2>Entailment &amp; Derivability</h2>
+        <div class="tip"><strong>Key:</strong> Single turnstile ⊢ = syntactic (proofs). Double turnstile ⊨ = semantic (truth).</div>
+        <table><thead><tr><th class="symbol-col">Symbol</th><th class="code-col">Code</th><th class="name-col">Name</th><th class="notes-col">Notes</th></tr></thead><tbody>
+            <tr><td class="symbol-col">⊢</td><td class="code-col"><code>\vdash</code></td><td>Turnstile</td><td class="notes-col">Syntactic derivability: Γ ⊢ φ</td></tr>
+            <tr><td class="symbol-col">⊬</td><td class="code-col"><code>\nvdash</code></td><td>Not derivable</td><td class="notes-col">No proof exists</td></tr>
+            <tr><td class="symbol-col">⊣</td><td class="code-col"><code>\dashv</code></td><td>Reverse turnstile</td><td class="notes-col">Definitions</td></tr>
+            <tr><td class="symbol-col">⊣⊢</td><td class="code-col"><code>\dashv\vdash</code></td><td>Interderivable</td><td class="notes-col">Syntactic equivalence</td></tr>
+            <tr><td class="symbol-col">⊨</td><td class="code-col"><code>\models</code></td><td>Double turnstile</td><td class="notes-col">Semantic entailment: Γ ⊨ φ</td></tr>
+            <tr><td class="symbol-col">⊭</td><td class="code-col"><code>\nvDash</code></td><td>Does not entail</td><td class="notes-col">Countermodel exists</td></tr>
+            <tr><td class="symbol-col">⊩</td><td class="code-col"><code>\Vdash</code></td><td>Forces</td><td class="notes-col">Forcing relation</td></tr>
+            <tr><td class="symbol-col">⊪</td><td class="code-col"><code>\Vvdash</code></td><td>Triple forces</td><td class="notes-col">Strong validity</td></tr>
+        </tbody></table>
+    </div>
+
+    <div id="inference" class="section">
+        <h2>Inference Symbols</h2>
+        <table><thead><tr><th class="symbol-col">Symbol</th><th class="code-col">Code</th><th class="name-col">Name</th><th class="notes-col">Notes</th></tr></thead><tbody>
+            <tr><td class="symbol-col">∴</td><td class="code-col"><code>\therefore</code></td><td>Therefore</td><td class="notes-col">Conclusion marker</td></tr>
+            <tr><td class="symbol-col">∵</td><td class="code-col"><code>\because</code></td><td>Because</td><td class="notes-col">Justification</td></tr>
+            <tr><td class="symbol-col">⊥</td><td class="code-col"><code>\bot</code></td><td>Bottom / Falsum</td><td class="notes-col">Contradiction</td></tr>
+            <tr><td class="symbol-col">⊤</td><td class="code-col"><code>\top</code></td><td>Top / Verum</td><td class="notes-col">Tautology</td></tr>
+            <tr><td class="symbol-col">□</td><td class="code-col"><code>\square</code></td><td>QED</td><td class="notes-col">End of proof</td></tr>
+            <tr><td class="symbol-col">■</td><td class="code-col"><code>\blacksquare</code></td><td>QED (filled)</td><td class="notes-col">Filled tombstone</td></tr>
+            <tr><td class="symbol-col">□</td><td class="code-col"><code>\Box</code></td><td>Necessity</td><td class="notes-col">Modal: □φ</td></tr>
+            <tr><td class="symbol-col">◇</td><td class="code-col"><code>\Diamond</code></td><td>Possibility</td><td class="notes-col">Modal: ◇φ</td></tr>
+        </tbody></table>
+        <h3>Quantifiers</h3>
+        <table><tbody>
+            <tr><td class="symbol-col">∀</td><td class="code-col"><code>\forall</code></td><td>Universal</td><td class="notes-col">For all</td></tr>
+            <tr><td class="symbol-col">∃</td><td class="code-col"><code>\exists</code></td><td>Existential</td><td class="notes-col">There exists</td></tr>
+            <tr><td class="symbol-col">∃!</td><td class="code-col"><code>\exists!</code></td><td>Unique existence</td><td class="notes-col">Exactly one</td></tr>
+            <tr><td class="symbol-col">∄</td><td class="code-col"><code>\nexists</code></td><td>Does not exist</td><td class="notes-col">≡ ¬∃</td></tr>
+        </tbody></table>
+        <h3>Proof Structure</h3>
+        <table><tbody>
+            <tr><td class="symbol-col"><span class="frac"><span class="frac-num">A</span><span class="frac-den">B</span></span></td><td class="code-col"><code>\frac{A}{B}</code></td><td>Inference rule</td><td class="notes-col">Premise / conclusion</td></tr>
+            <tr><td class="symbol-col">⋮</td><td class="code-col"><code>\vdots</code></td><td>Vertical dots</td><td class="notes-col">Omitted steps</td></tr>
+            <tr><td class="symbol-col">⋯</td><td class="code-col"><code>\cdots</code></td><td>Centered dots</td><td class="notes-col">Continuation</td></tr>
+            <tr><td class="symbol-col">…</td><td class="code-col"><code>\ldots</code></td><td>Lower dots</td><td class="notes-col">Baseline ellipsis</td></tr>
+        </tbody></table>
+    </div>
+
+    <div id="sets" class="section">
+        <h2>Set Theory &amp; Relations</h2>
+        <table><thead><tr><th class="symbol-col">Symbol</th><th class="code-col">Code</th><th class="name-col">Name</th><th class="notes-col">Notes</th></tr></thead><tbody>
+            <tr><td class="symbol-col">∈</td><td class="code-col"><code>\in</code></td><td>Element of</td><td class="notes-col">x ∈ S</td></tr>
+            <tr><td class="symbol-col">∉</td><td class="code-col"><code>\notin</code></td><td>Not element</td><td class="notes-col">Non-membership</td></tr>
+            <tr><td class="symbol-col">∋</td><td class="code-col"><code>\ni</code></td><td>Contains</td><td class="notes-col">S ∋ x</td></tr>
+            <tr><td class="symbol-col">⊂</td><td class="code-col"><code>\subset</code></td><td>Proper subset</td><td class="notes-col">Strictly contained</td></tr>
+            <tr><td class="symbol-col">⊆</td><td class="code-col"><code>\subseteq</code></td><td>Subset or equal</td><td class="notes-col">Contained or equal</td></tr>
+            <tr><td class="symbol-col">⊃</td><td class="code-col"><code>\supset</code></td><td>Proper superset</td><td class="notes-col">Also implication</td></tr>
+            <tr><td class="symbol-col">⊇</td><td class="code-col"><code>\supseteq</code></td><td>Superset or equal</td><td class="notes-col">Contains or equal</td></tr>
+            <tr><td class="symbol-col">∪</td><td class="code-col"><code>\cup</code></td><td>Union</td><td class="notes-col">A ∪ B</td></tr>
+            <tr><td class="symbol-col">∩</td><td class="code-col"><code>\cap</code></td><td>Intersection</td><td class="notes-col">A ∩ B</td></tr>
+            <tr><td class="symbol-col">∖</td><td class="code-col"><code>\setminus</code></td><td>Set difference</td><td class="notes-col">A ∖ B</td></tr>
+            <tr><td class="symbol-col">∅</td><td class="code-col"><code>\emptyset</code></td><td>Empty set</td><td class="notes-col">No elements</td></tr>
+            <tr><td class="symbol-col">℘</td><td class="code-col"><code>\wp</code></td><td>Power set</td><td class="notes-col">℘(S)</td></tr>
+        </tbody></table>
+        <h3>Equivalence &amp; Identity</h3>
+        <table><tbody>
+            <tr><td class="symbol-col">=</td><td class="code-col"><code>=</code></td><td>Equality</td><td class="notes-col">Standard</td></tr>
+            <tr><td class="symbol-col">≠</td><td class="code-col"><code>\neq</code></td><td>Not equal</td><td class="notes-col">Inequality</td></tr>
+            <tr><td class="symbol-col">≡</td><td class="code-col"><code>\equiv</code></td><td>Equivalent</td><td class="notes-col">Logical equivalence</td></tr>
+            <tr><td class="symbol-col">≅</td><td class="code-col"><code>\cong</code></td><td>Congruent</td><td class="notes-col">Isomorphic</td></tr>
+            <tr><td class="symbol-col">:=</td><td class="code-col"><code>:=</code></td><td>Definition</td><td class="notes-col">Defined as</td></tr>
+            <tr><td class="symbol-col">≜</td><td class="code-col"><code>\triangleq</code></td><td>Defined (triangle)</td><td class="notes-col">Alt definition</td></tr>
+        </tbody></table>
+    </div>
+
+    <div id="greek" class="section">
+        <h2>Greek Letters</h2>
+        <h3>Lowercase (formulas)</h3>
+        <div class="two-col-table">
+            <table><tbody>
+                <tr><td class="symbol-col">α</td><td><code>\alpha</code></td></tr>
+                <tr><td class="symbol-col">β</td><td><code>\beta</code></td></tr>
+                <tr><td class="symbol-col">γ</td><td><code>\gamma</code></td></tr>
+                <tr><td class="symbol-col">δ</td><td><code>\delta</code></td></tr>
+                <tr><td class="symbol-col">ε</td><td><code>\epsilon</code></td></tr>
+                <tr><td class="symbol-col">ζ</td><td><code>\zeta</code></td></tr>
+                <tr><td class="symbol-col">η</td><td><code>\eta</code></td></tr>
+                <tr><td class="symbol-col">θ</td><td><code>\theta</code></td></tr>
+                <tr><td class="symbol-col">ι</td><td><code>\iota</code></td></tr>
+                <tr><td class="symbol-col">κ</td><td><code>\kappa</code></td></tr>
+                <tr><td class="symbol-col">λ</td><td><code>\lambda</code></td></tr>
+                <tr><td class="symbol-col">μ</td><td><code>\mu</code></td></tr>
+            </tbody></table>
+            <table><tbody>
+                <tr><td class="symbol-col">ν</td><td><code>\nu</code></td></tr>
+                <tr><td class="symbol-col">ξ</td><td><code>\xi</code></td></tr>
+                <tr><td class="symbol-col">π</td><td><code>\pi</code></td></tr>
+                <tr><td class="symbol-col">ρ</td><td><code>\rho</code></td></tr>
+                <tr><td class="symbol-col">σ</td><td><code>\sigma</code></td></tr>
+                <tr><td class="symbol-col">τ</td><td><code>\tau</code></td></tr>
+                <tr><td class="symbol-col">φ</td><td><code>\phi</code></td></tr>
+                <tr><td class="symbol-col">ϕ</td><td><code>\varphi</code></td></tr>
+                <tr><td class="symbol-col">χ</td><td><code>\chi</code></td></tr>
+                <tr><td class="symbol-col">ψ</td><td><code>\psi</code></td></tr>
+                <tr><td class="symbol-col">ω</td><td><code>\omega</code></td></tr>
+            </tbody></table>
+        </div>
+        <h3>Uppercase (formula sets)</h3>
+        <div class="two-col-table">
+            <table><tbody>
+                <tr><td class="symbol-col">Γ</td><td><code>\Gamma</code></td></tr>
+                <tr><td class="symbol-col">Δ</td><td><code>\Delta</code></td></tr>
+                <tr><td class="symbol-col">Θ</td><td><code>\Theta</code></td></tr>
+                <tr><td class="symbol-col">Λ</td><td><code>\Lambda</code></td></tr>
+                <tr><td class="symbol-col">Ξ</td><td><code>\Xi</code></td></tr>
+            </tbody></table>
+            <table><tbody>
+                <tr><td class="symbol-col">Π</td><td><code>\Pi</code></td></tr>
+                <tr><td class="symbol-col">Σ</td><td><code>\Sigma</code></td></tr>
+                <tr><td class="symbol-col">Φ</td><td><code>\Phi</code></td></tr>
+                <tr><td class="symbol-col">Ψ</td><td><code>\Psi</code></td></tr>
+                <tr><td class="symbol-col">Ω</td><td><code>\Omega</code></td></tr>
+            </tbody></table>
+        </div>
+    </div>
+
+    <div id="formatting" class="section">
+        <h2>Text Styles</h2>
+        <table><tbody>
+            <tr><td class="symbol-col" style="font-weight:bold;">ABC</td><td class="code-col"><code>\mathbf{ABC}</code></td><td>Bold</td><td class="notes-col">Vectors</td></tr>
+            <tr><td class="symbol-col">ABC</td><td class="code-col"><code>\mathrm{ABC}</code></td><td>Roman</td><td class="notes-col">Operators</td></tr>
+            <tr><td class="symbol-col" style="font-family:monospace;">ABC</td><td class="code-col"><code>\mathtt{ABC}</code></td><td>Typewriter</td><td class="notes-col">Code</td></tr>
+            <tr><td class="symbol-col">𝒜ℬ𝒞</td><td class="code-col"><code>\mathcal{ABC}</code></td><td>Calligraphic</td><td class="notes-col">Sets</td></tr>
+            <tr><td class="symbol-col">𝔸𝔹ℂ</td><td class="code-col"><code>\mathbb{ABC}</code></td><td>Blackboard</td><td class="notes-col">ℕ, ℝ, ℤ</td></tr>
+            <tr><td class="symbol-col">𝔄𝔅ℭ</td><td class="code-col"><code>\mathfrak{ABC}</code></td><td>Fraktur</td><td class="notes-col">Structures</td></tr>
+            <tr><td class="symbol-col">text</td><td class="code-col"><code>\text{text}</code></td><td>Text mode</td><td class="notes-col">In math</td></tr>
+        </tbody></table>
+        <h3>Spacing</h3>
+        <table><tbody>
+            <tr><td class="code-col"><code>\,</code></td><td>Thin space (3/18 em)</td></tr>
+            <tr><td class="code-col"><code>\:</code></td><td>Medium space (4/18 em)</td></tr>
+            <tr><td class="code-col"><code>\;</code></td><td>Thick space (5/18 em)</td></tr>
+            <tr><td class="code-col"><code>\quad</code></td><td>1 em space</td></tr>
+            <tr><td class="code-col"><code>\qquad</code></td><td>2 em space</td></tr>
+        </tbody></table>
+        <h3>Delimiters</h3>
+        <table><tbody>
+            <tr><td class="symbol-col">⟨ ⟩</td><td class="code-col"><code>\langle \rangle</code></td><td>Angle brackets</td><td class="notes-col">Tuples</td></tr>
+            <tr><td class="symbol-col">⌈ ⌉</td><td class="code-col"><code>\lceil \rceil</code></td><td>Ceiling</td><td class="notes-col">Round up</td></tr>
+            <tr><td class="symbol-col">⌊ ⌋</td><td class="code-col"><code>\lfloor \rfloor</code></td><td>Floor</td><td class="notes-col">Round down</td></tr>
+            <tr><td class="symbol-col">{ }</td><td class="code-col"><code>\{ \}</code></td><td>Braces</td><td class="notes-col">Sets</td></tr>
+        </tbody></table>
+    </div>
+
+    <div id="examples" class="section">
+        <h2>Complete Examples</h2>
+        <p style="font-size:11px;color:#666;margin-bottom:10px;">Click code to copy</p>
+        
+        <div class="example-box">
+            <h4>∧-Introduction</h4>
+            <div class="code-block">\frac{\Gamma \vdash \phi \quad \Gamma \vdash \psi}{\Gamma \vdash \phi \land \psi} \land I</div>
+            <div class="rendered"><span class="frac"><span class="frac-num">Γ ⊢ φ &nbsp;&nbsp; Γ ⊢ ψ</span><span class="frac-den">Γ ⊢ φ ∧ ψ</span></span> ∧I</div>
+        </div>
+        
+        <div class="example-box">
+            <h4>Modus Ponens</h4>
+            <div class="code-block">\frac{p \to q \quad p}{q} \text{ MP}</div>
+            <div class="rendered"><span class="frac"><span class="frac-num">p → q &nbsp;&nbsp; p</span><span class="frac-den">q</span></span> MP</div>
+        </div>
+        
+        <div class="example-box">
+            <h4>Modus Tollens</h4>
+            <div class="code-block">\frac{p \to q \quad \neg q}{\neg p} \text{ MT}</div>
+            <div class="rendered"><span class="frac"><span class="frac-num">p → q &nbsp;&nbsp; ¬q</span><span class="frac-den">¬p</span></span> MT</div>
+        </div>
+        
+        <div class="example-box">
+            <h4>¬-Elimination (RAA)</h4>
+            <div class="code-block">\frac{[\neg \phi] \vdash \bot}{\phi} \neg E</div>
+            <div class="rendered"><span class="frac"><span class="frac-num">[¬φ] ⊢ ⊥</span><span class="frac-den">φ</span></span> ¬E</div>
+        </div>
+        
+        <div class="example-box">
+            <h4>De Morgan's Laws</h4>
+            <div class="code-block">\neg(p \land q) \equiv \neg p \lor \neg q</div>
+            <div class="rendered">¬(p ∧ q) ≡ ¬p ∨ ¬q</div>
+            <div class="code-block">\neg(p \lor q) \equiv \neg p \land \neg q</div>
+            <div class="rendered">¬(p ∨ q) ≡ ¬p ∧ ¬q</div>
+        </div>
+        
+        <div class="example-box">
+            <h4>Soundness &amp; Completeness</h4>
+            <div class="code-block">\Gamma \vdash \phi \iff \Gamma \models \phi</div>
+            <div class="rendered">Γ ⊢ φ ⟺ Γ ⊨ φ</div>
+        </div>
+        
+        <div class="example-box">
+            <h4>Material Implication</h4>
+            <div class="code-block">p \to q \equiv \neg p \lor q</div>
+            <div class="rendered">p → q ≡ ¬p ∨ q</div>
+        </div>
+        
+        <div class="example-box">
+            <h4>Contrapositive</h4>
+            <div class="code-block">(p \to q) \equiv (\neg q \to \neg p)</div>
+            <div class="rendered">(p → q) ≡ (¬q → ¬p)</div>
+        </div>
+        
+        <div class="example-box">
+            <h4>Tableaux Branch (∨)</h4>
+            <div class="code-block">\frac{T(p \lor q)}{T(p) \mid T(q)}</div>
+            <div class="rendered"><span class="frac"><span class="frac-num">T(p ∨ q)</span><span class="frac-den">T(p) | T(q)</span></span></div>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
